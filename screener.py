@@ -212,6 +212,60 @@ function show(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribu
 document.getElementById('sub').textContent='Stand '+D.erstellt+' · '+D.aktien.length+' Werte · '+D.aktien.filter(a=>a.in_zone).length+' an der Linie';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(D.aktien.some(a=>a.in_zone)?'zone':'all');
 </script></body></html>"""
+# --- Datenquelle: erst Yahoo Finance, bei Fehler Stooq ---
+import time, urllib.error
+
+_old_fetch = fetch  # bisherige Stooq-Funktion
+
+
+def _yahoo_symbol(sym):
+    if sym == "eurusd":
+        return "EURUSD=X"
+    return sym[:-3].upper() if sym.endswith(".us") else sym.upper()
+
+
+def _yahoo(sym, interval):
+    wk = interval == "w"
+    url = ("https://query1.finance.yahoo.com/v8/finance/chart/" + _yahoo_symbol(sym)
+           + "?range=" + ("max" if wk else "5d") + "&interval=" + ("1wk" if wk else "1d"))
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                             "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+               "Accept": "application/json"}
+    last = "unbekannt"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+                res = json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
+            q = res["indicators"]["quote"][0]
+            out = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), h, c)
+                   for t, h, c in zip(res["timestamp"], q["high"], q["close"])
+                   if h is not None and c is not None]
+            if not out:
+                raise ValueError("leere Antwort")
+            return out
+        except urllib.error.HTTPError as e:
+            last = "HTTP " + str(e.code)
+        except Exception as e:
+            last = str(e)[:60]
+        time.sleep(2 * (attempt + 1))
+    raise ValueError("Yahoo " + last)
+
+
+def fetch(sym, interval):
+    if DEMO:
+        return demo_series(sym, interval)
+    fehler = []
+    try:
+        time.sleep(1)
+        return _yahoo(sym, interval)
+    except Exception as e:
+        fehler.append(str(e))
+    try:
+        return _old_fetch(sym, interval)
+    except Exception as e:
+        fehler.append("Stooq " + ("keine Daten" if "Keine Kursdaten" in str(e) else str(e)[:40]))
+    raise ValueError(" / ".join(fehler))
+
 
 if __name__ == "__main__":
     main()
