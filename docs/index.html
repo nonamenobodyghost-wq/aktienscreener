@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moat-Screener</title>
+<style>
+:root{--bg:#f2f4f6;--card:#fff;--ink:#16222e;--mute:#5b6b7a;--line:#d9e0e6;--zone:#0e7c66;--zonebg:#d7efe8;--warn:#9a5b00}
+@media(prefers-color-scheme:dark){:root{--bg:#10171d;--card:#18222b;--ink:#e6edf3;--mute:#93a3b3;--line:#2a3743;--zone:#4cc2a5;--zonebg:#173b33;--warn:#e0a24a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:1.35rem;margin:6px 0 2px}.sub{color:var(--mute);font-size:.9rem;margin:0 0 14px}
+nav{display:flex;gap:6px;margin-bottom:12px}
+nav button{flex:1;padding:10px 6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button:focus-visible,summary:focus-visible{outline:3px solid var(--zone);outline-offset:2px}
+details{background:var(--card);border:1px solid var(--line);border-radius:8px;margin-bottom:8px}
+summary{list-style:none;padding:12px 14px;cursor:pointer}summary::-webkit-details-marker{display:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.nm{font-weight:600}.tk{color:var(--mute);font-size:.85rem;margin-left:6px}
+.ab{font-weight:600}.ab.in{color:var(--zone)}
+.gauge{position:relative;height:8px;margin:12px 0 4px;background:var(--line);border-radius:4px}
+.gauge .z{position:absolute;left:41.67%;width:16.66%;top:0;bottom:0;background:var(--zone);opacity:.35}
+.gauge .m{position:absolute;top:-3px;width:4px;height:14px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:.72rem}
+.det{padding:0 14px 14px;display:grid;grid-template-columns:1fr 1fr;gap:8px 14px;font-size:.92rem}
+.det div span{display:block;color:var(--mute);font-size:.78rem}
+.note{color:var(--mute);font-size:.88rem}.err{color:var(--warn)}
+.empty{padding:18px;border:1px dashed var(--line);border-radius:8px;color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.gauge .m{transition:left .3s}}
+</style></head><body><main>
+<h1>Moat-Screener</h1><p class="sub" id="sub"></p>
+<nav role="tablist"><button role="tab" data-t="zone">An der Linie</button><button role="tab" data-t="all">Alle Werte</button><button role="tab" data-t="info">Hinweise</button></nav>
+<section id="out"></section></main>
+<script>
+const D={"erstellt": "06.12.2026 10:16 UTC", "zone": 5.0, "eurusd": 1.0813149213790894, "aktien": [{"stand": "2026-12-04", "kurs": 138.80999755859375, "wochen": 336, "linie": 34.30841250129044, "abstand_linie": 304.59463856968813, "ath": 243.3699951171875, "abstand_ath": -42.96338893718021, "r1": -25.571046885472516, "r5": 36.389894409162515, "r10": 48.462016400491635, "r20": 31.103008652827178, "kurs_eur": 128.37148069829465, "linie_eur": 31.728418634539988, "ath_eur": 225.06856264112017, "ticker": "NVDA", "name": "Nvidia", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 345.8699951171875, "wochen": 170, "linie": null, "abstand_linie": null, "ath": 360.8299865722656, "abstand_ath": -4.145994515919204, "r1": 30.922100350597525, "r5": 15.937156385069073, "r10": 26.016786191922357, "r20": 26.745473833604393, "kurs_eur": 319.86055891661164, "linie_eur": null, "ath_eur": 333.69555847067164, "ticker": "AAPL", "name": "Apple", "waehrung": "USD", "land": "USA", "sektor": "Technologie (Computer-Hardware)", "cap": "Mega Cap", "stil": "Qualitäts-Wachstum", "div": 0.3, "div_stand": "onvista 04.12.2026", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 450.0, "wochen": 165, "linie": null, "abstand_linie": null, "ath": 559.1500244140625, "abstand_ath": -19.520704578067694, "r1": 14.579622953968595, "r5": 8.534869553409475, "r10": 21.53932725616501, "r20": 14.860653608132957, "kurs_eur": 416.1599836484992, "linie_eur": null, "ath_eur": 517.1019222604759, "ticker": "MSFT", "name": "Microsoft", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 285.3900146484375, "wochen": 269, "linie": 89.32253426074982, "abstand_linie": 219.50505772186068, "ath": 408.6099853515625, "abstand_ath": -30.1558882847927, "r1": -8.821081581968848, "r5": 14.525673002001405, "r10": 21.828722010590273, "r20": 17.4066435789765, "kurs_eur": 263.9286751767526, "linie_eur": 82.60547643865812, "ath_eur": 377.88249960559943, "ticker": "GOOGL", "name": "Alphabet", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 254.52000427246094, "wochen": 356, "linie": 93.69677961349487, "abstand_linie": 171.64221152783696, "ath": 287.20001220703125, "abstand_ath": -11.37883236265762, "r1": 10.267739449012424, "r5": 8.829944952626988, "r10": 21.109049067327092, "r20": 27.505741522915805, "kurs_eur": 235.38009070276286, "linie_eur": 86.65077838193123, "ath_eur": 265.60256085317087, "ticker": "AMZN", "name": "Amazon", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 317.17999267578125, "wochen": 209, "linie": 69.52230464458465, "abstand_linie": 356.2276729709759, "ath": 495.0, "abstand_ath": -35.92323380287248, "r1": -8.355970216043463, "r5": 36.66059014345602, "r10": 33.47186293194757, "r20": null, "kurs_eur": 293.32804570129827, "linie_eur": 64.29422480910294, "ath_eur": 457.7759820133491, "ticker": "AVGO", "name": "Broadcom", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 358.4100036621094, "wochen": 351, "linie": 85.88755022525787, "abstand_linie": 317.3014630433689, "ath": 487.4700012207031, "abstand_ath": -26.475474846740678, "r1": 17.94069774775082, "r5": 24.39865390914644, "r10": 28.698719947563966, "r20": 19.095760313761968, "kurs_eur": 331.4575583632933, "linie_eur": 79.42880332745104, "ath_eur": 450.8122394158704, "ticker": "TSM", "name": "TSMC (ADR)", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 625.7000122070312, "wochen": 176, "linie": null, "abstand_linie": null, "ath": 796.25, "abstand_ath": -21.419150743229988, "r1": -5.209897627489446, "r5": 13.21786076892586, "r10": 18.453515095465733, "r20": null, "kurs_eur": 578.6473485532085, "linie_eur": null, "ath_eur": 736.3719710669277, "ticker": "META", "name": "Meta", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 430.9700012207031, "wochen": 226, "linie": 155.88267479896547, "abstand_linie": 176.4707506953578, "ath": 442.2300109863281, "abstand_ath": -2.5461885186198074, "r1": 22.88500804685667, "r5": 14.739674914775701, "r10": 18.63808048531217, "r20": null, "kurs_eur": 398.5610414688922, "linie_eur": 144.1602919898262, "ath_eur": 408.97429809099094, "ticker": "V", "name": "Visa", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}, {"stand": "2026-12-04", "kurs": 1323.3499755859375, "wochen": 382, "linie": 403.0663224411011, "abstand_linie": 228.32065144299293, "ath": 1999.9599609375, "abstand_ath": -33.83117655187433, "r1": 23.693753734613843, "r5": 10.69730612913471, "r10": 27.987685913827963, "r20": 19.750524746896602, "kurs_eur": 1223.8340093357456, "linie_eur": 372.75572034744295, "ath_eur": 1849.562899203118, "ticker": "ASML", "name": "ASML", "waehrung": "USD", "land": "", "sektor": "", "cap": "", "stil": "", "div": null, "div_stand": "", "burggraben": "", "in_zone": false}], "fehler": []};
+const f=(v,d=1)=>v==null?'–':v.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+const p=(v,d=1)=>v==null?'–':(v>0?'+':'')+f(v,d)+' %';
+const e=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const open_=s=>s?e(s):'<span class="note">offen</span>';
+function money(a,k){const eur=a[k+'_eur'],raw=a[k];if(raw==null)return '–';
+ return eur!=null&&a.waehrung==='USD'?f(eur,2)+' € ('+f(raw,2)+' USD)':f(raw,2)+' '+e(a.waehrung)}
+function row(a){const x=a.abstand_linie;const pos=x==null?50:50+Math.max(-30,Math.min(30,x))/30*50;
+ const lab=x==null?'zu wenig Historie':(a.in_zone?'an der Linie':(x<0?'unter der Zone':'über der Zone'));
+ return `<details><summary><div class="top"><div><span class="nm">${e(a.name)}</span><span class="tk">${e(a.ticker)}</span></div>
+ <div class="ab ${a.in_zone?'in':''}">${p(x)} · ${lab}</div></div>
+ <div class="gauge"><div class="z"></div><div class="m" style="left:${pos}%"></div></div>
+ <div class="scale"><span>−30 %</span><span>200-Wochen-Linie</span><span>+30 %</span></div></summary>
+ <div class="det">
+ <div><span>Kurs</span>${money(a,'kurs')}</div><div><span>200-Wochen-Linie</span>${money(a,'linie')}</div>
+ <div><span>Abstand zum Allzeithoch</span>${p(a.abstand_ath)}<br>Hoch: ${money(a,'ath')}</div><div><span>Kursstand</span>${e(a.stand)}</div>
+ <div><span>Kursrendite p.a. 1 / 5 Jahre</span>${p(a.r1)} / ${p(a.r5)}</div><div><span>Kursrendite p.a. 10 / 20 Jahre</span>${p(a.r10)} / ${p(a.r20)}</div>
+ <div><span>Land</span>${open_(a.land)}</div><div><span>Sektor</span>${open_(a.sektor)}</div>
+ <div><span>Größe</span>${open_(a.cap)}</div><div><span>Stil</span>${open_(a.stil)}</div>
+ <div><span>Dividendenrendite</span>${a.div==null?'<span class="note">offen</span>':f(a.div,2)+' % ('+e(a.div_stand)+')'}</div>
+ <div><span>Burggraben</span>${open_(a.burggraben)}</div></div></details>`}
+const sortAbs=l=>[...l].sort((a,b)=>(a.abstand_linie==null)-(b.abstand_linie==null)||Math.abs(a.abstand_linie)-Math.abs(b.abstand_linie));
+function show(t){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+ const o=document.getElementById('out');
+ if(t==='info'){o.innerHTML=`<p class="note">Kurse: Stooq (Wochenkurse, Kursrendite ohne Dividenden, Allzeithoch auf Basis der Wochenhochs). Die 200-Wochen-Linie ist der Durchschnitt der letzten 200 Wochenschlusskurse in der Handelswährung. Beträge in Euro, dahinter in Klammern USD; Linie und Allzeithoch werden mit dem heutigen EUR/USD-Kurs umgerechnet (nur Näherung, die Berechnung selbst läuft in USD). Aktueller EUR/USD-Kurs${D.eurusd?' ('+f(D.eurusd,4)+')':''}. Felder mit „offen“ sind noch nicht geprüft. Keine Anlageberatung.</p>
+ ${D.fehler.length?'<p class="err">Abruffehler: '+D.fehler.map(e).join('; ')+'</p>':'<p class="note">Keine Abruffehler.</p>'}`;return}
+ const l=t==='zone'?sortAbs(D.aktien.filter(a=>a.in_zone)):sortAbs(D.aktien);
+ o.innerHTML=l.length?l.map(row).join(''):'<div class="empty">Heute ist kein Wert innerhalb von ±'+D.zone+' % um die 200-Wochen-Linie. Alle Werte findest du unter „Alle Werte“.</div>'}
+document.getElementById('sub').textContent='Stand '+D.erstellt+' · '+D.aktien.length+' Werte · '+D.aktien.filter(a=>a.in_zone).length+' an der Linie';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));show(D.aktien.some(a=>a.in_zone)?'zone':'all');
+</script></body></html>
