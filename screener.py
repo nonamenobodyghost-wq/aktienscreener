@@ -299,5 +299,73 @@ _ersetze("document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(
          "show(c==='zone'||c==='info'?'all':c)};")
 
 
+# --- Korrektur: echte Wochenkurse anfordern und prüfen ---
+def _yahoo(sym, interval):
+    wk = interval == "w"
+    now = int(time.time())
+    if wk:
+        query = "?period1=" + str(now - 26 * 366 * 86400) + "&period2=" + str(now) + "&interval=1wk"
+    else:
+        query = "?range=5d&interval=1d"
+    url = "https://query1.finance.yahoo.com/v8/finance/chart/" + _yahoo_symbol(sym) + query
+    headers = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                             "(KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+               "Accept": "application/json"}
+    last = "unbekannt"
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=30) as r:
+                res = json.loads(r.read().decode("utf-8"))["chart"]["result"][0]
+            q = res["indicators"]["quote"][0]
+            out = [(dt.datetime.fromtimestamp(t, dt.timezone.utc).date(), h, c)
+                   for t, h, c in zip(res["timestamp"], q["high"], q["close"])
+                   if h is not None and c is not None]
+            if not out:
+                raise ValueError("leere Antwort")
+            if wk and len(out) > 2:
+                abstaende = sorted((out[i + 1][0] - out[i][0]).days for i in range(len(out) - 1))
+                if abstaende[len(abstaende) // 2] > 9:
+                    raise ValueError("keine Wochenkurse")
+            return out
+        except urllib.error.HTTPError as e:
+            last = "HTTP " + str(e.code)
+        except Exception as e:
+            last = str(e)[:60]
+        time.sleep(2 * (attempt + 1))
+    raise ValueError("Yahoo " + last)
+
+
+# --- Suchfeld und alphabetische Sortierung ---
+def _ersetze(alt, neu):
+    global TEMPLATE
+    if alt not in TEMPLATE:
+        raise SystemExit("Vorlage passt nicht: " + alt[:50])
+    TEMPLATE = TEMPLATE.replace(alt, neu, 1)
+
+
+_ersetze("</style>",
+         "#q{width:100%;margin:0 0 12px;padding:11px 12px;border:1px solid var(--line);"
+         "border-radius:8px;background:var(--card);color:var(--ink);font:inherit}</style>")
+_ersetze('<section id="out"></section>',
+         '<input id="q" type="search" placeholder="Suche: Name oder K\u00fcrzel, z. B. Amazon oder AMZN" '
+         'autocomplete="off"><section id="out"></section>')
+_ersetze("const sortAbs=l=>[...l].sort((a,b)=>(a.abstand_linie==null)-(b.abstand_linie==null)"
+         "||Math.abs(a.abstand_linie)-Math.abs(b.abstand_linie));",
+         "const sortAbs=l=>[...l].sort((a,b)=>a.name.localeCompare(b.name,'de',{sensitivity:'base'}));")
+_ersetze("const l=t==='zone'?sortAbs(D.aktien.filter(a=>a.in_zone)):sortAbs(D.aktien);",
+         "const qv=(document.getElementById('q').value||'').trim().toLowerCase();"
+         "const l=sortAbs((t==='zone'?D.aktien.filter(a=>a.in_zone):D.aktien)"
+         ".filter(a=>!qv||a.name.toLowerCase().includes(qv)||a.ticker.toLowerCase().includes(qv)));")
+_ersetze("'<div class=\"empty\">Heute ist kein Wert innerhalb von \u00b1'+D.zone+' % um die 200-Wochen-Linie. "
+         "Alle Werte findest du unter \u201eAlle Werte\u201c.</div>'",
+         "'<div class=\"empty\">'+(qv?'Kein Treffer f\u00fcr \u201e'+e(qv)+'\u201c.':"
+         "'Heute ist kein Wert innerhalb von \u00b1'+D.zone+' % um die 200-Wochen-Linie. "
+         "Alle Werte findest du unter \u201eAlle Werte\u201c.')+'</div>'")
+_ersetze("document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));",
+         "document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));"
+         "document.getElementById('q').oninput=()=>{const c=document.querySelector('nav button[aria-selected=true]').dataset.t;"
+         "show(c==='zone'||c==='info'?'all':c)};")
+
+
 if __name__ == "__main__":
     main()
