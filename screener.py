@@ -267,5 +267,37 @@ def fetch(sym, interval):
     raise ValueError(" / ".join(fehler))
 
 
+# --- Suchfeld und alphabetische Sortierung ---
+def _ersetze(alt, neu):
+    global TEMPLATE
+    if alt not in TEMPLATE:
+        raise SystemExit("Vorlage passt nicht: " + alt[:50])
+    TEMPLATE = TEMPLATE.replace(alt, neu, 1)
+
+
+_ersetze("</style>",
+         "#q{width:100%;margin:0 0 12px;padding:11px 12px;border:1px solid var(--line);"
+         "border-radius:8px;background:var(--card);color:var(--ink);font:inherit}</style>")
+_ersetze('<section id="out"></section>',
+         '<input id="q" type="search" placeholder="Suche: Name oder K\u00fcrzel, z. B. Amazon oder AMZN" '
+         'autocomplete="off"><section id="out"></section>')
+_ersetze("const sortAbs=l=>[...l].sort((a,b)=>(a.abstand_linie==null)-(b.abstand_linie==null)"
+         "||Math.abs(a.abstand_linie)-Math.abs(b.abstand_linie));",
+         "const sortAbs=l=>[...l].sort((a,b)=>a.name.localeCompare(b.name,'de',{sensitivity:'base'}));")
+_ersetze("const l=t==='zone'?sortAbs(D.aktien.filter(a=>a.in_zone)):sortAbs(D.aktien);",
+         "const qv=(document.getElementById('q').value||'').trim().toLowerCase();"
+         "const l=sortAbs((t==='zone'?D.aktien.filter(a=>a.in_zone):D.aktien)"
+         ".filter(a=>!qv||a.name.toLowerCase().includes(qv)||a.ticker.toLowerCase().includes(qv)));")
+_ersetze("'<div class=\"empty\">Heute ist kein Wert innerhalb von \u00b1'+D.zone+' % um die 200-Wochen-Linie. "
+         "Alle Werte findest du unter \u201eAlle Werte\u201c.</div>'",
+         "'<div class=\"empty\">'+(qv?'Kein Treffer f\u00fcr \u201e'+e(qv)+'\u201c.':"
+         "'Heute ist kein Wert innerhalb von \u00b1'+D.zone+' % um die 200-Wochen-Linie. "
+         "Alle Werte findest du unter \u201eAlle Werte\u201c.')+'</div>'")
+_ersetze("document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));",
+         "document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));"
+         "document.getElementById('q').oninput=()=>{const c=document.querySelector('nav button[aria-selected=true]').dataset.t;"
+         "show(c==='zone'||c==='info'?'all':c)};")
+
+
 if __name__ == "__main__":
     main()
