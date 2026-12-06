@@ -148,7 +148,7 @@ def main():
     open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(html)
     json.dump(new_state, open(state_file, "w"))
     print(f"Fertig: {len(stocks)} Werte, {len(errors)} Fehler.")
-  TEMPLATE = r"""<!doctype html>
+TEMPLATE = r"""<!doctype html>
 <html lang="de"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moat-Screener</title>
