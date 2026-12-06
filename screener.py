@@ -340,5 +340,32 @@ _ersetze("document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(
          "show(c==='zone'||c==='info'?'all':c)};")
 
 
+
+# --- Kennzeichnung Industrieland / Schwellenland (Einstufung nach MSCI) ---
+_ersetze("</style>",
+         ":root{--il:#2f6fbf;--sl:#b25e00}"
+         "@media(prefers-color-scheme:dark){:root{--il:#7fb2f0;--sl:#e0a24a}}"
+         "details.il{border-left:4px solid var(--il)}details.sl{border-left:4px solid var(--sl)}"
+         ".pill{font-size:.72rem;font-weight:600;margin-left:8px;padding:2px 7px;border-radius:10px;border:1px solid currentColor}"
+         ".ilp{color:var(--il)}.slp{color:var(--sl)}.ukp{color:var(--mute)}</style>")
+_ersetze("function row(a){",
+         "const IL=new Set(['usa','vereinigte staaten','kanada','deutschland','frankreich','gro\u00dfbritannien',"
+         "'vereinigtes k\u00f6nigreich','gb','niederlande','schweiz','japan','australien','\u00f6sterreich','belgien',"
+         "'d\u00e4nemark','finnland','hongkong','hong kong','irland','israel','italien','neuseeland','norwegen',"
+         "'portugal','singapur','spanien','schweden']);"
+         "const SL=new Set(['brasilien','chile','china','kolumbien','tschechien','tschechische republik','\u00e4gypten',"
+         "'griechenland','ungarn','indien','indonesien','s\u00fcdkorea','korea','kuwait','malaysia','mexiko','peru',"
+         "'philippinen','polen','katar','saudi-arabien','saudi arabien','s\u00fcdafrika','taiwan','thailand','t\u00fcrkei',"
+         "'vereinigte arabische emirate','vae']);"
+         "function markt(l){const k=(l||'').trim().toLowerCase();"
+         "return IL.has(k)?['il','Industrieland']:SL.has(k)?['sl','Schwellenland']:['uk','Einstufung offen']}"
+         "function row(a){const mk=markt(a.land);")
+_ersetze("return `<details><summary>", 'return `<details class="${mk[0]}"><summary>')
+_ersetze('<span class="tk">${e(a.ticker)}</span>',
+         '<span class="tk">${e(a.ticker)}</span><span class="pill ${mk[0]}p">${mk[1]}</span>')
+_ersetze("<div><span>Land</span>${open_(a.land)}</div>",
+         "<div><span>Land</span>${a.land?e(a.land)+' ('+mk[1]+')':open_(a.land)}</div>")
+
+
 if __name__ == "__main__":
     main()
